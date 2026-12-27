@@ -9,6 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [3.3.0] - 2026-12-27
+
+### Added
+- **Local MCP integration (Windows)** — connect an AI client that supports local stdio connections to your Lexena notes and folders, with no cloud account required. Create one connection per client under Settings → Integrations, choose which profiles it can reach, and allow editing, deletion, full replacement and local-only notes separately (read access is included). 17 tools cover discovery, search, editing and recovery. Lexena must be running, including in the system tray. The connection stays on your PC, but your AI client may send the content it reads to the model you chose. Portable users need the `portable-mcp.zip` package.
+
+### Fixed
+- **Note editor losing focus while writing** — pausing for a few seconds no longer takes the focus away or moves the caret to the end of the note. The editor was reloading itself after its own autosave, and again when cloud sync returned the version it had just sent. When a note really is changed elsewhere (another device or an AI client), it still refreshes, and your focus and caret position are restored.
+- **False conflicts when switching note tabs** — switching tabs is no longer mistaken for an edit, so unchanged notes open without a save-conflict warning. Drafts that differ from the saved note are still kept.
+
+---
+
 ## [3.2.1] - 2026-08-07
 
 ### Added
