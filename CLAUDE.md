@@ -77,16 +77,14 @@ cargo tree | grep tauri-plugin-updater  # Verify updater plugin
 # Generate update signing keys (only needed once)
 pnpm tauri signer generate --write-keys src-tauri/private.key --ci -p ""
 
-# Create a release (triggers CI/CD)
-git tag v2.x.x
-git push origin v2.x.x
+# Trial run (builds and signs, publishes nothing)
+gh workflow run release.yml -f version=3.x.x -f dry_run=true
 
-# Create a pre-release test
-git checkout -b my-feature-ci-test
-git push origin my-feature-ci-test
+# Real release (from main, after adding the CHANGELOG entry)
+gh workflow run release.yml -f version=3.x.x -f dry_run=false
 ```
 
-**Note**: Pushing a tag starting with `v` triggers the release workflow that builds NSIS, MSI, and portable installers, signs them, and publishes to GitHub Releases with auto-generated `latest.json` for updates.
+**Note**: Pushing a tag does not trigger a release. See `docs/GITHUB_RELEASE.md`.
 
 ## Architecture
 
@@ -311,13 +309,13 @@ Located in `updater.rs`:
 
 **Release Workflow** (`.github/workflows/release.yml`):
 
-- Triggered on version tag push (`v*`) or ci-test branches
-- Builds three installer types: NSIS (recommended), MSI, portable
-- Signs installers with `TAURI_SIGNING_PRIVATE_KEY` secret
-- Generates SHA256 checksums
-- Creates `latest.json` manifest for updater
-- Generates `releases.json` for website/docs
-- Auto-detects prereleases (tags with -test/-beta/-alpha/-rc or ci-test branches)
+- Started manually (`workflow_dispatch`) with a version and a `dry_run` flag (on by default); pushing a tag does nothing
+- Jobs: `prepare` → `build` (Windows, no secret) → `sign` (environment `release`, manual approval) → `publish`
+- Publishes the NSIS installer, the portable exe, the portable MCP zip, checksums, `latest.json` and `latest-beta.json`
+- `-beta.N` versions are published as prereleases for the beta channel
+- `main` is protected: the version bump and `releases.json` land on a `release/vX` branch to merge by pull request
+- `VITE_*` production values come from repository variables (`.env.production` is gitignored)
+- Setup and usage: `docs/GITHUB_RELEASE.md`. Local fallback: `scripts/make-release.ps1`
 
 #### Logging System
 

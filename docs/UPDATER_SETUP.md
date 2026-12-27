@@ -57,28 +57,7 @@ La clé publique est déjà configurée dans `src-tauri/tauri.conf.json` :
 
 ## Processus de release
 
-Une fois la clé privée configurée dans GitHub Secrets, le workflow CI/CD s'occupe de tout automatiquement :
-
-### Lors d'un push de tag (ex: `v2.0.2`) :
-
-1. **Build des installateurs** : NSIS, MSI, portable
-2. **Signature automatique** : Chaque installateur est signé avec la clé privée
-3. **Génération de `latest.json`** : Contient les URLs et signatures
-4. **Upload sur GitHub Release** : Tous les fichiers sont publiés
-
-### Fichiers générés :
-
-```
-Release v2.0.2/
-├── lexena-v2.0.2-portable.exe
-├── lexena-v2.0.2-setup.exe
-├── lexena-v2.0.2-setup.exe.sig         ← Signature NSIS
-├── lexena-v2.0.2-setup.msi
-├── lexena-v2.0.2-setup.msi.sig         ← Signature MSI
-├── checksums-v2.0.2.txt
-├── latest.json                             ← Manifeste pour l'updater
-└── releases.json                           ← Pour le site web
-```
+Voir [GITHUB_RELEASE.md](GITHUB_RELEASE.md).
 
 ## Utilisation côté utilisateur
 
@@ -191,9 +170,8 @@ cd src-tauri && cargo tree | grep tauri-plugin-updater
 pnpm build
 cd src-tauri && cargo check
 
-# Créer une release de test (local)
-git tag v2.0.2-test
-git push origin v2.0.2-test
+# Essai de release sur GitHub (ne publie rien)
+gh workflow run release.yml -f version=3.x.x -f dry_run=true
 ```
 
 ## Ressources
