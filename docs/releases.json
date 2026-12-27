@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "app_name": "Lexena",
   "repository": "Nolyo/lexena",
-  "generated_at": "2026-12-27T02:20:15.075Z",
+  "generated_at": "2026-12-27T10:41:24.215Z",
   "latest": {
     "version": "3.3.0",
     "tag": "v3.3.0",
@@ -16,7 +16,7 @@
         "size_bytes": 51088384,
         "size_human": "48.7 MB",
         "sha256": "28f214853e4072b41d347b38457026333e1d87632a5218717858da2b37f7b2d7",
-        "download_count": 0
+        "download_count": 3
       },
       "nsis_installer": {
         "filename": "lexena-v3.3.0-setup.exe",
@@ -24,7 +24,7 @@
         "size_bytes": 10957434,
         "size_human": "10.4 MB",
         "sha256": "d024ef30b655ce4be20d76ecd5b638b5ac4183b1c9500bfb534b1e4ad82abd88",
-        "download_count": 0
+        "download_count": 4
       }
     }
   },
@@ -42,7 +42,7 @@
           "size_bytes": 51088384,
           "size_human": "48.7 MB",
           "sha256": "28f214853e4072b41d347b38457026333e1d87632a5218717858da2b37f7b2d7",
-          "download_count": 0
+          "download_count": 3
         },
         "nsis_installer": {
           "filename": "lexena-v3.3.0-setup.exe",
@@ -50,7 +50,7 @@
           "size_bytes": 10957434,
           "size_human": "10.4 MB",
           "sha256": "d024ef30b655ce4be20d76ecd5b638b5ac4183b1c9500bfb534b1e4ad82abd88",
-          "download_count": 0
+          "download_count": 4
         }
       }
     },
@@ -67,7 +67,7 @@
           "size_bytes": 43507712,
           "size_human": "41.5 MB",
           "sha256": "0d517938192b0963c4cb4d2735a72dc912111fb7856a74dcfd100b18ec920184",
-          "download_count": 8
+          "download_count": 9
         },
         "nsis_installer": {
           "filename": "lexena-v3.2.1-setup.exe",
@@ -75,7 +75,7 @@
           "size_bytes": 9044873,
           "size_human": "8.6 MB",
           "sha256": "1f27cf90e11cc34cd10877e3a22e8098123fa4d6263c691f10cc17b288031e71",
-          "download_count": 9
+          "download_count": 10
         }
       }
     },
@@ -92,7 +92,7 @@
           "size_bytes": 43507712,
           "size_human": "41.5 MB",
           "sha256": "fb2d5bfda11b2b107f933f1fbdbb1208d80fb1857e8f651d21d88953027c4f88",
-          "download_count": 3
+          "download_count": 4
         },
         "nsis_installer": {
           "filename": "lexena-v3.2.0-setup.exe",
@@ -100,7 +100,7 @@
           "size_bytes": 9045700,
           "size_human": "8.6 MB",
           "sha256": "32a70672a3e7546f9ea2643faf91cfdcc270a9f70f2100cd3b68ed956adac7f0",
-          "download_count": 2
+          "download_count": 3
         }
       }
     },
@@ -117,7 +117,7 @@
           "size_bytes": 43098112,
           "size_human": "41.1 MB",
           "sha256": "8b98eb099361e446fd40699eb6f217b512594380cde839d6984e4844ef2cbeda",
-          "download_count": 3
+          "download_count": 4
         },
         "nsis_installer": {
           "filename": "lexena-v3.1.0-setup.exe",
@@ -125,7 +125,7 @@
           "size_bytes": 8984634,
           "size_human": "8.6 MB",
           "sha256": "ac80089561e3ee0dc2ca18ef298eca1ce60a9f86f774a07c5f260dd34dc0df5f",
-          "download_count": 6
+          "download_count": 7
         }
       }
     },
@@ -142,7 +142,7 @@
           "size_bytes": 42980352,
           "size_human": "41 MB",
           "sha256": "eede10dd171d009fbaa514dfeca074510562aee0ce56655ecfc59ca18c9a5883",
-          "download_count": 2
+          "download_count": 3
         },
         "nsis_installer": {
           "filename": "lexena-v3.0.0-setup.exe",
@@ -150,7 +150,7 @@
           "size_bytes": 8960653,
           "size_human": "8.5 MB",
           "sha256": "6804a7b102964a0043f4cf5eae7103203eb974002c2bf6fa320b75b405f76609",
-          "download_count": 8
+          "download_count": 9
         }
       }
     },
@@ -167,7 +167,7 @@
           "size_bytes": 41593344,
           "size_human": "39.7 MB",
           "sha256": "00b3a107a4aaa6eb54939baa94382b2943f337082605d991e5a4a8d170984888",
-          "download_count": 11
+          "download_count": 12
         },
         "nsis_installer": {
           "filename": "voice-tool-v2.10.1-setup.exe",
@@ -175,7 +175,7 @@
           "size_bytes": 7707493,
           "size_human": "7.4 MB",
           "sha256": "3d7e1b5d5c5ab2e5d450d37ae190c7892a8d4cf5ea24b8a0ecad31ea3d417a14",
-          "download_count": 11
+          "download_count": 12
         }
       }
     },
@@ -192,7 +192,7 @@
           "size_bytes": 41337856,
           "size_human": "39.4 MB",
           "sha256": "eade1293d80270c8b4886226e038da8d60fbec4a7ff803695f1b6bb940f4890a",
-          "download_count": 3
+          "download_count": 4
         },
         "nsis_installer": {
           "filename": "voice-tool-v2.10.0-setup.exe",
@@ -200,7 +200,7 @@
           "size_bytes": 7629418,
           "size_human": "7.3 MB",
           "sha256": "7f4632b21aff7f3c1c8d0f7468c0cf1dd7727beecedc17de675e7e0ea43b319b",
-          "download_count": 4
+          "download_count": 5
         }
       }
     },
@@ -217,7 +217,7 @@
           "size_bytes": 90851840,
           "size_human": "86.6 MB",
           "sha256": "3e1b0ed60e0d1259ff4bed8acce33d822103f05595a1bb526449c7ccaf45e5ed",
-          "download_count": 2
+          "download_count": 3
         },
         "nsis_installer": {
           "filename": "voice-tool-v2.9.0-setup.exe",
@@ -225,7 +225,7 @@
           "size_bytes": 15690660,
           "size_human": "15 MB",
           "sha256": "ee3de88785d65259e657113f67b82efddea9f74a6d3c3374334f3cb3e6001c53",
-          "download_count": 4
+          "download_count": 5
         },
         "msi_installer": {
           "filename": "voice-tool-v2.9.0-setup.msi",
@@ -233,7 +233,7 @@
           "size_bytes": 28061696,
           "size_human": "26.8 MB",
           "sha256": "89fcf7265ba6fb656bb82b52c324412818626b5c8ace2e4f142a5413ad2a50ce",
-          "download_count": 3
+          "download_count": 4
         }
       }
     },
@@ -258,7 +258,7 @@
           "size_bytes": 15754488,
           "size_human": "15 MB",
           "sha256": "79ffc0f27dae0c2ed7ba144b6c97cefcb61045952897362a29b23107715f37e3",
-          "download_count": 5
+          "download_count": 6
         },
         "msi_installer": {
           "filename": "voice-tool-v2.7.3-setup.msi",
@@ -266,7 +266,7 @@
           "size_bytes": 28188672,
           "size_human": "26.9 MB",
           "sha256": "11fbddc49739f648b0eab4ddb7f6f3ace305de0c3c7616a4effe53440c79d807",
-          "download_count": 3
+          "download_count": 4
         }
       }
     },
@@ -283,7 +283,7 @@
           "size_bytes": 91112448,
           "size_human": "86.9 MB",
           "sha256": "77f80ed3ab84b431d7c8b90b47c03a8dfd2c8366ae5412a412f23d603367b998",
-          "download_count": 3
+          "download_count": 4
         },
         "nsis_installer": {
           "filename": "voice-tool-v2.7.2-setup.exe",
@@ -291,7 +291,7 @@
           "size_bytes": 15737664,
           "size_human": "15 MB",
           "sha256": "458d60a14631a2fe63c2ed8df1f6e9f86c443890356cc8a0ff766460383e8669",
-          "download_count": 4
+          "download_count": 5
         },
         "msi_installer": {
           "filename": "voice-tool-v2.7.2-setup.msi",
@@ -299,7 +299,7 @@
           "size_bytes": 28131328,
           "size_human": "26.8 MB",
           "sha256": "6ff186737000d8180992b16c2aad4a0f49795d8c7d97d2054737ab0a99d9417f",
-          "download_count": 3
+          "download_count": 4
         }
       }
     },
@@ -316,7 +316,7 @@
           "size_bytes": 90772992,
           "size_human": "86.6 MB",
           "sha256": "74fe2773c49631bf771c0410d727991b63e7eb39bed81c0d7706b2c1568538b6",
-          "download_count": 2
+          "download_count": 3
         },
         "nsis_installer": {
           "filename": "voice-tool-v2.7.1-setup.exe",
@@ -324,7 +324,7 @@
           "size_bytes": 15566594,
           "size_human": "14.8 MB",
           "sha256": "fb311544ad54a19b8f506e658421f76e89904f52077f2e7c42058867133630e4",
-          "download_count": 3
+          "download_count": 4
         },
         "msi_installer": {
           "filename": "voice-tool-v2.7.1-setup.msi",
@@ -332,7 +332,7 @@
           "size_bytes": 27951104,
           "size_human": "26.7 MB",
           "sha256": "7c0c042ece358b48c8370bd79ae238ce69d7d147a31b10f31c6e07197c671192",
-          "download_count": 2
+          "download_count": 3
         }
       }
     },
@@ -349,7 +349,7 @@
           "size_bytes": 90724864,
           "size_human": "86.5 MB",
           "sha256": "7b4ada93fab8d4e13b2b5d54922dd2be6677c8dddad3e10c58052b3636093172",
-          "download_count": 2
+          "download_count": 3
         },
         "nsis_installer": {
           "filename": "voice-tool-v2.7.0-setup.exe",
@@ -357,7 +357,7 @@
           "size_bytes": 15561085,
           "size_human": "14.8 MB",
           "sha256": "a6f154fb20659022325391a283b6af6cf28424fb89e5dea28de77d2c6264f12f",
-          "download_count": 3
+          "download_count": 4
         },
         "msi_installer": {
           "filename": "voice-tool-v2.7.0-setup.msi",
@@ -365,7 +365,7 @@
           "size_bytes": 27930624,
           "size_human": "26.6 MB",
           "sha256": "11193a8c96aca016119fb30155f0a235904aa3f3dd7ef2ca8128dd48e35d39e8",
-          "download_count": 2
+          "download_count": 3
         }
       }
     },
@@ -382,7 +382,7 @@
           "size_bytes": 90721280,
           "size_human": "86.5 MB",
           "sha256": "a88ab55460c1549f1f2056ce6ea4d86ee2b375d663a909f29f57ab7a303ebd9a",
-          "download_count": 2
+          "download_count": 3
         },
         "nsis_installer": {
           "filename": "voice-tool-v2.6.1-setup.exe",
@@ -390,7 +390,7 @@
           "size_bytes": 15560072,
           "size_human": "14.8 MB",
           "sha256": "19b4b5f61bbf482726a74b191394581dc72218b4dcac78eadf8b50cd7ef5a9bf",
-          "download_count": 3
+          "download_count": 4
         },
         "msi_installer": {
           "filename": "voice-tool-v2.6.1-setup.msi",
@@ -398,7 +398,7 @@
           "size_bytes": 27930624,
           "size_human": "26.6 MB",
           "sha256": "7b201590e220ee542145ef933c9b15fdee4e8fb2ecb8f1c757b7aeee70c3151f",
-          "download_count": 2
+          "download_count": 3
         }
       }
     },
@@ -415,7 +415,7 @@
           "size_bytes": 90712576,
           "size_human": "86.5 MB",
           "sha256": "4948f1fb440243fa0096971d4221790b5cd864ea4bd2bacbc6deaac53dd5688a",
-          "download_count": 5
+          "download_count": 6
         },
         "nsis_installer": {
           "filename": "voice-tool-v2.6.0-setup.exe",
@@ -423,7 +423,7 @@
           "size_bytes": 15555808,
           "size_human": "14.8 MB",
           "sha256": "b35524328758dce5941ef1df637a82fdf04c01f0e80c1d8f46dd5ca52acb8f97",
-          "download_count": 6
+          "download_count": 7
         },
         "msi_installer": {
           "filename": "voice-tool-v2.6.0-setup.msi",
@@ -431,7 +431,7 @@
           "size_bytes": 27922432,
           "size_human": "26.6 MB",
           "sha256": "d6b916512492e2809047e1cc5f5316363705fbbdcc40fcbf2aca9475b4615b78",
-          "download_count": 5
+          "download_count": 6
         }
       }
     },
@@ -448,7 +448,7 @@
           "size_bytes": 90690048,
           "size_human": "86.5 MB",
           "sha256": "e164ff0beaa0b41b61efab01cbc9204233457462457e61bdeac9a0fffa94853f",
-          "download_count": 2
+          "download_count": 3
         },
         "nsis_installer": {
           "filename": "voice-tool-v2.5.4-setup.exe",
@@ -456,7 +456,7 @@
           "size_bytes": 15537803,
           "size_human": "14.8 MB",
           "sha256": "c3d100140759e750715af1f032873cc2145e26c2d9966d8f55256478e5745e51",
-          "download_count": 2
+          "download_count": 3
         },
         "msi_installer": {
           "filename": "voice-tool-v2.5.4-setup.msi",
@@ -464,7 +464,7 @@
           "size_bytes": 27914240,
           "size_human": "26.6 MB",
           "sha256": "3bca4a80b712f66db5bcadc8adfa6431ab517c24ff590f7e34a4530eb84bf283",
-          "download_count": 2
+          "download_count": 3
         }
       }
     },
@@ -481,7 +481,7 @@
           "size_bytes": 90649600,
           "size_human": "86.5 MB",
           "sha256": "6a1ca834b7568993280502a45d69635fbf9853a72fc70857d02a54fab9bd503b",
-          "download_count": 3
+          "download_count": 4
         },
         "nsis_installer": {
           "filename": "voice-tool-v2.5.3-setup.exe",
@@ -489,7 +489,7 @@
           "size_bytes": 15535596,
           "size_human": "14.8 MB",
           "sha256": "e16f063177660bc6a27bbe28e6c9c68574e141d6d8a2a687fcef5e25976e8cd0",
-          "download_count": 4
+          "download_count": 5
         },
         "msi_installer": {
           "filename": "voice-tool-v2.5.3-setup.msi",
@@ -497,7 +497,7 @@
           "size_bytes": 27906048,
           "size_human": "26.6 MB",
           "sha256": "c164b9aa0b11458a40a1e398ca3b109725ac3a67209a77cd60825cdda65af1cd",
-          "download_count": 3
+          "download_count": 4
         }
       }
     },
@@ -514,7 +514,7 @@
           "size_bytes": 90649600,
           "size_human": "86.5 MB",
           "sha256": "52446624b3cfe26ec9c93195daab1201b0ef9a23a88b733faeadf85a0925fb4f",
-          "download_count": 3
+          "download_count": 4
         },
         "nsis_installer": {
           "filename": "voice-tool-v2.5.2-setup.exe",
@@ -522,7 +522,7 @@
           "size_bytes": 15533664,
           "size_human": "14.8 MB",
           "sha256": "da58c885e8df779369ee2de2882f6f5bd7752dcc8362e8dc65c4681858ea654f",
-          "download_count": 4
+          "download_count": 5
         },
         "msi_installer": {
           "filename": "voice-tool-v2.5.2-setup.msi",
@@ -530,7 +530,7 @@
           "size_bytes": 27906048,
           "size_human": "26.6 MB",
           "sha256": "f22b453335393fe07ac53570d6782d12296afec1d0029868860766df7fd02577",
-          "download_count": 3
+          "download_count": 4
         }
       }
     },
@@ -547,7 +547,7 @@
           "size_bytes": 90649600,
           "size_human": "86.5 MB",
           "sha256": "1412b684bd081aa1edf58258249607d024ade62a804863037b3ac1cd6ffdbf31",
-          "download_count": 2
+          "download_count": 3
         },
         "nsis_installer": {
           "filename": "voice-tool-v2.5.1-setup.exe",
@@ -555,7 +555,7 @@
           "size_bytes": 15528869,
           "size_human": "14.8 MB",
           "sha256": "3e84befdd66922f2d3ea78d6f2baeb0720cef0382a4096c834e29b665ca34a21",
-          "download_count": 2
+          "download_count": 3
         },
         "msi_installer": {
           "filename": "voice-tool-v2.5.1-setup.msi",
@@ -563,7 +563,7 @@
           "size_bytes": 27901952,
           "size_human": "26.6 MB",
           "sha256": "237de6db2443fa3c692626e52209bf255ff8fad3baf5bab0ef48e11bcd476d67",
-          "download_count": 3
+          "download_count": 4
         }
       }
     },
@@ -580,7 +580,7 @@
           "size_bytes": 90649088,
           "size_human": "86.4 MB",
           "sha256": "6b8eb3936ea09417510b9637892446fc3ea3d944a399a7c6b3ffadfb6a0a1d9d",
-          "download_count": 2
+          "download_count": 3
         },
         "nsis_installer": {
           "filename": "voice-tool-v2.5.0-setup.exe",
@@ -613,7 +613,7 @@
           "size_bytes": 19963904,
           "size_human": "19 MB",
           "sha256": "4d739c5f3c9d1d0bb88ec742cf229d89614e85c77cc351f6b22c6dfb3482e6df",
-          "download_count": 5
+          "download_count": 6
         },
         "nsis_installer": {
           "filename": "voice-tool-v-2.4.0-setup.exe",
@@ -638,7 +638,7 @@
           "size_bytes": 17973760,
           "size_human": "17.1 MB",
           "sha256": "9fc1294be0f588d28144829ac47225678ff4622dcf3aa38eba594dea2c71af59",
-          "download_count": 3
+          "download_count": 4
         },
         "nsis_installer": {
           "filename": "voice-tool-v-2.3.5-setup.exe",
@@ -663,7 +663,7 @@
           "size_bytes": 17973760,
           "size_human": "17.1 MB",
           "sha256": "99325a78ccf5f0eab74ad075851a817b674cbda2746f2e8f8edb810ddced70c1",
-          "download_count": 2
+          "download_count": 3
         },
         "nsis_installer": {
           "filename": "voice-tool-v-2.3.4-setup.exe",
@@ -688,7 +688,7 @@
           "size_bytes": 18140160,
           "size_human": "17.3 MB",
           "sha256": "0dc384042cfbd2a61f8a9e15e665c7219455a1265c6a38dcdd1a2a150e55a295",
-          "download_count": 5
+          "download_count": 6
         },
         "nsis_installer": {
           "filename": "voice-tool-v-2.3.3-setup.exe",
@@ -713,7 +713,7 @@
           "size_bytes": 18140160,
           "size_human": "17.3 MB",
           "sha256": "baf58e86da38bf332a8dc841f8bd02656a1206604436c4467313442edbc69634",
-          "download_count": 3
+          "download_count": 4
         },
         "nsis_installer": {
           "filename": "voice-tool-v-2.3.1-setup.exe",
@@ -738,7 +738,7 @@
           "size_bytes": 18140160,
           "size_human": "17.3 MB",
           "sha256": "7bdbd5115cd0eb460854b54442503ba1ad688de3a4a4509fd50183492446dd31",
-          "download_count": 2
+          "download_count": 3
         },
         "nsis_installer": {
           "filename": "voice-tool-v-2.3.0-setup.exe",
@@ -763,7 +763,7 @@
           "size_bytes": 18124288,
           "size_human": "17.3 MB",
           "sha256": "7f4ae1e332f89f04e14cc5f1b180927ad0fd6aec9f207f91cce3bced3a45656a",
-          "download_count": 5
+          "download_count": 6
         },
         "nsis_installer": {
           "filename": "voice-tool-v-2.2.0-setup.exe",
@@ -788,7 +788,7 @@
           "size_bytes": 18097664,
           "size_human": "17.3 MB",
           "sha256": "3178d4feac6720455a1e467d046dd65ff0f6af5ed7318af00e3f597c37586d94",
-          "download_count": 4
+          "download_count": 5
         },
         "nsis_installer": {
           "filename": "voice-tool-v-2.1.1-setup.exe",
@@ -813,7 +813,7 @@
           "size_bytes": 18046976,
           "size_human": "17.2 MB",
           "sha256": "7a16f0660b440b6fa03726aad3e3ceba5874380ae82f9613d8a5f33d9165dee4",
-          "download_count": 5
+          "download_count": 6
         },
         "nsis_installer": {
           "filename": "voice-tool-v-2.1.0-setup.exe",
@@ -838,7 +838,7 @@
           "size_bytes": 18046976,
           "size_human": "17.2 MB",
           "sha256": "7eb9ed680f6ae924afedd6decf5a4725d70a5364e47b5850cc13c2a222ac1d92",
-          "download_count": 3
+          "download_count": 4
         },
         "nsis_installer": {
           "filename": "voice-tool-v-2.0.3-setup.exe",
@@ -863,7 +863,7 @@
           "size_bytes": 18046976,
           "size_human": "17.2 MB",
           "sha256": "f4cda610c9f7a8a8b1d56ed1cbfdc93a610ad94c02a78f649531d03ed48c3849",
-          "download_count": 5
+          "download_count": 6
         },
         "nsis_installer": {
           "filename": "voice-tool-v-2.0.2-setup.exe",
@@ -888,7 +888,7 @@
           "size_bytes": 15619584,
           "size_human": "14.9 MB",
           "sha256": "8a9d8fb2967bdccf4be90e172aa9d5c999c2728d22520c0766dbd8334e5d0e98",
-          "download_count": 2
+          "download_count": 3
         },
         "nsis_installer": {
           "filename": "voice-tool-v-2.0.1-setup.exe",
@@ -913,7 +913,7 @@
           "size_bytes": 15619584,
           "size_human": "14.9 MB",
           "sha256": "1347555038867c2464ce84fbf00dd92311170fe1811aeb1f72fac6ce7831e245",
-          "download_count": 3
+          "download_count": 4
         },
         "nsis_installer": {
           "filename": "voice-tool-fix-ci-push-ci-test-setup.exe",
@@ -938,7 +938,7 @@
           "size_bytes": 15619584,
           "size_human": "14.9 MB",
           "sha256": "13609b6683c94264bd81cc9f239bf83c8c4b404ecfa5a9d55fe0805c066a3550",
-          "download_count": 5
+          "download_count": 6
         },
         "nsis_installer": {
           "filename": "voice-tool-v2.0.0-setup.exe",
