@@ -85,7 +85,11 @@ export class EditorOwnership {
    this.prepareId=null;this.unpause();
   }catch(error){if(this.isCurrentRead(generation,id))this.fail(error);}
  }
- refresh():Promise<void> {
+ /** `revision` is the one announced by the change event, when known. */
+ refresh(revision?:string):Promise<void> {
+  // Our own save (or a resume that already reloaded) announces the revision we
+  // hold: reloading would only drop the focus and the caret mid-writing.
+  if(revision!==undefined&&revision===this.context.loaded_revision)return Promise.resolve();
   if(this.dirty||this.paused||this.conflicted)return Promise.resolve();
   this.paused=true;this.view.setEditable(false);
   return this.enqueueLifecycle(()=>this.refreshNow());

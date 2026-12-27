@@ -301,6 +301,22 @@ mod tests {
                 .unwrap(),
             RemoteDecision::Apply
         );
+        // Server echo of our own push: only the server-owned timestamps differ.
+        let mut echo = newer.clone();
+        echo.created_at = "2098-01-01T00:00:00Z".into();
+        assert_eq!(
+            scope
+                .transaction(|p| LocalOutbox::remote_note_decision_locked(p, &echo, "local"))
+                .unwrap(),
+            RemoteDecision::Skip
+        );
+        echo.favorite = !echo.favorite;
+        assert_eq!(
+            scope
+                .transaction(|p| LocalOutbox::remote_note_decision_locked(p, &echo, "local"))
+                .unwrap(),
+            RemoteDecision::Apply
+        );
     }
     #[test]
     fn remote_folder_merge_keeps_unrelated_tombstones_and_refuses_stale_resurrection() {
@@ -458,6 +474,21 @@ impl LocalOutbox {
         }
         Ok((RemoteDecision::Apply, Some(all)))
     }
+    /// The server restamps `updated_at` on every push (and owns `created_at`), so
+    /// our own upsert comes back "newer" while carrying nothing new. Applying it
+    /// would pause and reload the open editor for no visible change.
+    fn is_note_echo(
+        local: &super::repository::NoteData,
+        meta: &super::repository::NoteMeta,
+        content: &str,
+    ) -> bool {
+        local.content == content
+            && local.meta.title == meta.title
+            && local.meta.favorite == meta.favorite
+            && local.meta.folder_id == meta.folder_id
+            && local.meta.order == meta.order
+            && local.meta.deleted_at == meta.deleted_at
+    }
     pub fn remote_note_decision_locked(
         p: &mut LockedProfile<'_>,
         meta: &super::repository::NoteMeta,
@@ -491,8 +522,7 @@ impl LocalOutbox {
             .map_err(|_| DomainError::InvalidInput("Invalid remote timestamp".into()))?;
         Ok(
             if local_time > remote_time
-                || (serde_json::to_value(&local.meta)? == serde_json::to_value(meta)?
-                    && local.content == content)
+                || Self::is_note_echo(&local, meta, content)
             {
                 RemoteDecision::Skip
             } else {

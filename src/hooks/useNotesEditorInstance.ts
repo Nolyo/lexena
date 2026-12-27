@@ -306,6 +306,7 @@ export function useNotesEditorInstance({
         }
         const draftKey = (context:EditorContext) => `lexena:note-draft:${context.profile_id}:${context.note_id}`;
         const load = (content:string) => editor.commands.setContent(isBlankContent(content) ? EMPTY_NOTE_SEED : content,{emitUpdate:false});
+        let restoreFocus = false;
         const owner = new EditorOwnership(data.context,data.note.content,{
           begin:context => invoke("begin_note_edit",{context}),
           save:(context,content) => invoke<EditorRead>("save_editor_note",{context,content,title:deriveTitle(content),operationId:crypto.randomUUID()}),
@@ -313,8 +314,25 @@ export function useNotesEditorInstance({
           read:context => invoke<EditorRead>("read_editor_note",{context}),
           end:context => invoke("end_note_edit",{context}),
         },{
-          setEditable:value => editor.setEditable(value, false),
-          load,
+          setEditable:value => {
+            // A non-editable editor loses the DOM focus. Give it back after the
+            // pause, unless the user has moved to another control meanwhile.
+            if (!value && editor.isFocused) restoreFocus = true;
+            editor.setEditable(value, false);
+            if (!value || !restoreFocus) return;
+            restoreFocus = false;
+            const focused = document.activeElement;
+            if (!focused || focused === document.body || editor.view.dom.contains(focused)) {
+              editor.commands.focus(null,{scrollIntoView:false});
+            }
+          },
+          load:content => {
+            // setContent moves the caret to the end of the document.
+            const {from,to} = editor.state.selection;
+            load(content);
+            const end = editor.state.doc.content.size;
+            editor.commands.setTextSelection({from:Math.min(from,end),to:Math.min(to,end)});
+          },
           conflict:error => {
             console.error("Note draft retained:",error);
             setSaveError(i18n.t("notes.editor.saveConflict",{defaultValue:"Votre brouillon est conservé. La note a changé ou la sauvegarde a échoué. Copiez votre texte avant de fermer cet éditeur."}));
@@ -368,9 +386,9 @@ export function useNotesEditorInstance({
       listen<{context:EditorContext;prepare_id:string;committed:boolean}>("note-editor-resume",event => {
         void matches(event.payload.context)?.resume(event.payload.prepare_id,event.payload.committed);
       }),
-      listen<{profile_id:string;note_id:string}>("note-service-changed",event => {
+      listen<{profile_id:string;note_id:string;revision?:string}>("note-service-changed",event => {
         const owner = ownershipRef.current;
-        if (owner && owner.context.profile_id === event.payload.profile_id && owner.context.note_id === event.payload.note_id) void owner.refresh();
+        if (owner && owner.context.profile_id === event.payload.profile_id && owner.context.note_id === event.payload.note_id) void owner.refresh(event.payload.revision);
       }),
     ];
     return () => { for (const subscription of subscriptions) void subscription.then(unlisten => unlisten()); };

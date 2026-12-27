@@ -84,6 +84,30 @@ describe("note ownership with real TipTap lifecycle", () => {
     expect(result.current.editor!.getHTML()).toBe("<p>Note B</p>");
   });
 
+  it("keeps focus and caret after its own autosave and after a remote change", async () => {
+    const { result } = renderHook(() => useNotesEditorInstance(options("a")));
+    await waitFor(() => expect(result.current.loadedNoteId).toBe("a"));
+    const editor = result.current.editor!;
+    document.body.appendChild(editor.view.dom);
+    act(() => { editor.view.focus(); editor.commands.insertContentAt(1, "My "); editor.commands.setTextSelection(4); });
+    await act(async () => { await result.current.flushSave(); });
+    const setEditable = vi.spyOn(editor, "setEditable");
+    const changed = (revision: string) => act(async () => {
+      ipc.handlers.get("note-service-changed")!({ payload: { profile_id: "work", note_id: "a", revision } });
+    });
+    await changed("saved");
+    expect(setEditable).not.toHaveBeenCalled();
+
+    // Chromium blurs an element that stops being editable; jsdom does not.
+    setEditable.mockImplementationOnce((value, emit) => { setEditable.mockRestore(); editor.setEditable(value, emit); editor.view.dom.blur(); });
+    disk.set("a", { content: "<p>My Note A, from PC2</p>", revision: "remote" });
+    await changed("remote");
+    await waitFor(() => expect(editor.getHTML()).toBe("<p>My Note A, from PC2</p>"));
+    await waitFor(() => expect(document.activeElement).toBe(editor.view.dom));
+    expect(editor.state.selection.from).toBe(4);
+    editor.view.dom.remove();
+  });
+
   it("preserves real edits through the dirty barrier and saves before switching", async () => {
     const { result, rerender } = renderHook(({ id }) => useNotesEditorInstance(options(id)), { initialProps: { id: "a" } });
     await waitFor(() => expect(result.current.loadedNoteId).toBe("a"));

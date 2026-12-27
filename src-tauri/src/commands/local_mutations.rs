@@ -39,7 +39,18 @@ pub async fn apply_sync_remote_note(
     meta: NoteMeta,
     content: String,
 ) -> Result<ApplyResult, String> {
-    super::sync_queue::with_session(&app, &window, &session, |_| Ok(()))?;
+    // Decide before reserving: preparing an open editor makes it non-editable
+    // (focus loss), so rows that change nothing must never reach it. The decision
+    // is taken again below, under the lock that commits.
+    let decision = super::sync_queue::with_session(&app, &window, &session, |p| {
+        LocalOutbox::remote_note_decision_locked(p, &meta, &content)
+    })?;
+    if decision != RemoteDecision::Apply {
+        return Ok(ApplyResult {
+            applied: false,
+            deferred: decision == RemoteDecision::Defer,
+        });
+    }
     let scope = crate::note_service::ProfileScope::resolve(&app, &session.profile_id)
         .map_err(|e| e.to_string())?;
     let permit = match super::note_editors::prepare_external_mutation(&app, &scope, &meta.id).await
