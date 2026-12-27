@@ -122,10 +122,12 @@ jobs:
       - name: Test the frontend
         run: pnpm test
       - name: Build the installer (unsigned)
+        # PowerShell drops the bare `--` before it reaches pnpm.
+        shell: bash
         run: |
-          $config = Join-Path $env:RUNNER_TEMP "unsigned.json"
-          '{"bundle":{"createUpdaterArtifacts":false}}' | Set-Content $config
-          pnpm tauri build --ci --target $env:TARGET --config $config -- --locked
+          config="$RUNNER_TEMP/unsigned.json"
+          echo '{"bundle":{"createUpdaterArtifacts":false}}' > "$config"
+          pnpm tauri build --ci --target "$TARGET" --config "$config" -- --locked
       - name: Collect the files to publish
         run: |
           $ErrorActionPreference = "Stop"
