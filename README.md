@@ -91,7 +91,9 @@ pnpm tauri build -- --no-default-features
 
 ### Release process
 
-Releases are orchestrated by a single script:
+Releases run on GitHub: **Actions → Release → Run workflow**, then approve the signing step. See [`docs/GITHUB_RELEASE.md`](docs/GITHUB_RELEASE.md).
+
+A local script remains available as a fallback:
 
 ```powershell
 .\scripts\make-release.ps1 -Version 3.x.x          # stable

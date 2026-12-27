@@ -1,69 +1,299 @@
 name: Release
 
+# Setup and usage: docs/GITHUB_RELEASE.md
+#
+# prepare -> build (no secret) -> sign (needs approval) -> publish
+# The signing key only exists in the `sign` job, which runs no project code
+# besides the Tauri CLI. `main` is protected, so the version bump is tagged and
+# pushed to a `release/vX` branch, to be merged through a pull request.
+
 on:
-  push:
-    tags:
-      - 'v*'
   workflow_dispatch:
+    inputs:
+      version:
+        description: "Version (3.4.0, or 3.4.0-beta.1 for the beta channel)"
+        required: true
+        type: string
+      dry_run:
+        description: "Trial run: build and sign, publish nothing"
+        type: boolean
+        default: true
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  VERSION: ${{ inputs.version }}
+  TAG: v${{ inputs.version }}
+  COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
 
 jobs:
-  generate-update-manifests:
-    name: Generate Update Manifests
-    runs-on: ubuntu-latest
+  prepare:
+    name: Check version
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version: "22"
-
-      - name: Install dependencies
-        working-directory: .github/scripts
-        run: npm install
-
-      - name: Generate update manifests
-        working-directory: .github/scripts
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Validate the request
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: node generate-releases-json.js
-
-      - name: Commit docs/releases.json
+          DRY_RUN: ${{ inputs.dry_run }}
         run: |
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git config user.name "github-actions[bot]"
-          git add docs/releases.json
-          git diff --staged --quiet || git commit -m "chore: update releases.json for ${{ github.ref_name }}"
-          git push origin main
-
-  scan-release-artifacts:
-    name: Scan release artifacts for leaked secrets
-    runs-on: ubuntu-latest
-    needs: [generate-update-manifests]
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-
-      - name: Download release artifacts
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          mkdir -p src-tauri/target/release/bundle
-          gh release download ${{ github.ref_name }} --dir src-tauri/target/release/bundle --pattern '*'
-
-      - name: Scan bundles for leaked secrets
-        # Compressed ZIP bytes do not expose embedded EXE strings. Extract the
-        # portable MCP package before scanning, including native binaries >50MB.
-        run: |
-          for archive in src-tauri/target/release/bundle/*-portable-mcp.zip; do
-            if [ -f "$archive" ]; then
-              mkdir -p src-tauri/target/release/portable-mcp
-              unzip -o "$archive" -d src-tauri/target/release/portable-mcp
+          node .github/scripts/release-version.mjs check "$VERSION"
+          if [ "$DRY_RUN" != "true" ] && [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "::error::A real release must run from main (got $GITHUB_REF)"
+            exit 1
+          fi
+          if [[ "$VERSION" != *-beta.* ]] && ! grep -qF "## [$VERSION]" CHANGELOG.md; then
+            if [ "$DRY_RUN" = "true" ]; then
+              echo "::warning::CHANGELOG.md has no entry for $VERSION yet"
+            else
+              echo "::error::Add a '## [$VERSION]' entry to CHANGELOG.md first"
+              exit 1
             fi
-          done
-          node .github/scripts/scan-secrets-in-bundles.mjs
+          fi
+
+  build:
+    name: Build Windows app
+    needs: prepare
+    # The pinned cmake crate cannot auto-detect Visual Studio 2026.
+    runs-on: windows-2022
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      TARGET: x86_64-pc-windows-msvc
+      LIBCLANG_PATH: C:\Program Files\LLVM\bin
+      VULKAN_VERSION: 1.4.370.0
+      VULKAN_SHA256: 05b984f7279c82b5e4cee9db326ade1f759230fa07a37f5f1f486f158f3a4102
+      # Public values, shipped inside the app: repository variables, not secrets.
+      VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+      VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+      VITE_TURNSTILE_SITE_KEY: ${{ vars.VITE_TURNSTILE_SITE_KEY }}
+    steps:
+      - name: Require the production configuration
+        run: |
+          foreach ($name in "VITE_SUPABASE_URL", "VITE_SUPABASE_PUBLISHABLE_KEY", "VITE_TURNSTILE_SITE_KEY") {
+            if (-not [Environment]::GetEnvironmentVariable($name)) {
+              throw "Repository variable $name is missing: the app would ship without cloud access"
+            }
+          }
+      # No dependency cache on purpose: a release must not reuse files written by other runs.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: Install Rust 1.93.1
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          rustup toolchain install 1.93.1-x86_64-pc-windows-msvc --profile minimal
+          rustup default 1.93.1-x86_64-pc-windows-msvc
+      - name: Install the Vulkan SDK
+        run: |
+          $installer = Join-Path $env:RUNNER_TEMP "vulkan-sdk.exe"
+          $url = "https://sdk.lunarg.com/sdk/download/$env:VULKAN_VERSION/windows/vulkansdk-windows-X64-$env:VULKAN_VERSION.exe"
+          Invoke-WebRequest $url -OutFile $installer -MaximumRetryCount 3 -RetryIntervalSec 10
+          if ((Get-FileHash $installer -Algorithm SHA256).Hash -ne $env:VULKAN_SHA256) { throw "Unexpected Vulkan SDK checksum" }
+          $root = "C:\VulkanSDK\$env:VULKAN_VERSION"
+          $process = Start-Process $installer -Wait -PassThru -ArgumentList "--root", $root, "--accept-licenses", "--default-answer", "--confirm-command", "install"
+          if ($process.ExitCode -ne 0) { throw "Vulkan SDK installer exited with $($process.ExitCode)" }
+          foreach ($file in "Bin\glslc.exe", "Lib\vulkan-1.lib") {
+            if (-not (Test-Path "$root\$file")) { throw "Vulkan SDK is incomplete: $file" }
+          }
+          "VULKAN_SDK=$root" >> $env:GITHUB_ENV
+          "$root\Bin" >> $env:GITHUB_PATH
+      - name: Set the version
+        run: node .github/scripts/release-version.mjs set $env:VERSION
+      - name: Install dependencies
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          corepack enable
+          pnpm install --frozen-lockfile
+      - name: Test the frontend
+        run: pnpm test
+      - name: Build the installer (unsigned)
+        run: |
+          $config = Join-Path $env:RUNNER_TEMP "unsigned.json"
+          '{"bundle":{"createUpdaterArtifacts":false}}' | Set-Content $config
+          pnpm tauri build --ci --target $env:TARGET --config $config -- --locked
+      - name: Collect the files to publish
+        run: |
+          $ErrorActionPreference = "Stop"
+          $release = "src-tauri\target\$env:TARGET\release"
+          New-Item -ItemType Directory staging | Out-Null
+          Copy-Item "$release\bundle\nsis\Lexena_${env:VERSION}_x64-setup.exe" "staging\lexena-$env:TAG-setup.exe"
+          Copy-Item "$release\lexena.exe" "staging\lexena-$env:TAG-portable.exe"
+          .\scripts\package-mcp-portable.ps1 -AppPath "$release\lexena.exe" -BridgePath "$release\lexena-mcp.exe" -Destination "staging\lexena-$env:TAG-portable-mcp.zip"
+      - name: Scan for leaked secrets
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          # The installer is compressed: scan what it really contains.
+          $unpacked = Join-Path $env:RUNNER_TEMP "unpacked"
+          7z x -y -bso0 "-o$unpacked" "staging\lexena-$env:TAG-setup.exe"
+          node .github/scripts/scan-secrets-in-bundles.mjs --root $unpacked --root staging --root dist
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: unsigned
+          path: staging/
+          if-no-files-found: error
+          retention-days: 3
+
+  sign:
+    name: Sign the update
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    # Holds the signing key and its password; requires a manual approval.
+    environment: release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: Install the Tauri CLI
+        run: |
+          corepack enable
+          pnpm install --frozen-lockfile --ignore-scripts
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: unsigned
+          path: staging
+      - name: Sign the installer
+        env:
+          # `tauri signer sign` reads other names than `tauri build` does.
+          SIGNING_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          if [ -z "$SIGNING_KEY" ] || [ -z "$TAURI_PRIVATE_KEY_PASSWORD" ]; then
+            echo "::error::Add the signing key and its password to the 'release' environment"
+            exit 1
+          fi
+          # The key is one base64 line; drop the newline a copy or a pipe may add.
+          TAURI_PRIVATE_KEY="$(printf %s "$SIGNING_KEY" | tr -d '[:space:]')"
+          export TAURI_PRIVATE_KEY
+          pnpm exec tauri signer sign "staging/lexena-$TAG-setup.exe" > /dev/null
+      - name: Verify the signature with the public key of the app
+        run: node .github/scripts/verify-update-signature.mjs "staging/lexena-$TAG-setup.exe" "staging/lexena-$TAG-setup.exe.sig"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: signature
+          path: staging/*.sig
+          if-no-files-found: error
+          retention-days: 3
+
+  publish:
+    name: Publish on GitHub
+    needs: sign
+    if: ${{ !inputs.dry_run }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: Install the release catalog script
+        run: |
+          corepack enable
+          pnpm --dir .github/scripts install --ignore-workspace --frozen-lockfile --ignore-scripts
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: "{unsigned,signature}"
+          merge-multiple: true
+          path: ${{ runner.temp }}/assets
+      - name: Write checksums and update manifests
+        working-directory: ${{ runner.temp }}/assets
+        run: |
+          setup="lexena-$TAG-setup.exe"
+          node "$GITHUB_WORKSPACE/.github/scripts/verify-update-signature.mjs" "$setup" "$setup.sig"
+          sha256sum -b "lexena-$TAG-portable.exe" "$setup" "lexena-$TAG-portable-mcp.zip" > "checksums-$TAG.txt"
+          jq -n --arg version "$VERSION" --rawfile signature "$setup.sig" \
+            --arg notes "See https://github.com/$GITHUB_REPOSITORY/blob/$TAG/CHANGELOG.md" \
+            --arg date "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            --arg url "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$setup" \
+            '{version: $version, notes: $notes, pub_date: $date,
+              platforms: {"windows-x86_64": {signature: ($signature | rtrimstr("\n")), url: $url}}}' > latest.json
+          cp latest.json latest-beta.json
+          rm "$setup.sig"
+          cat latest.json "checksums-$TAG.txt"
+      - name: Tag the version
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          node .github/scripts/release-version.mjs set "$VERSION"
+          git add -u
+          git diff --cached --quiet || git commit -m "chore: bump version to $VERSION"
+          # Re-running this job after a partial failure reuses the tag it already pushed.
+          if git fetch -q origin "refs/tags/$TAG:refs/tags/$TAG" 2>/dev/null; then
+            git diff --quiet "$TAG" HEAD || { echo "::error::Tag $TAG already exists with other content"; exit 1; }
+            git checkout -q --detach "$TAG"
+          else
+            git tag "$TAG"
+            git push origin "refs/tags/$TAG"
+          fi
+      - name: Create the GitHub release
+        working-directory: ${{ runner.temp }}/assets
+        run: |
+          cat > ../notes.md <<EOF
+          See the [CHANGELOG](https://github.com/$GITHUB_REPOSITORY/blob/$TAG/CHANGELOG.md) for details.
+
+          ## Downloads
+
+          - **lexena-$TAG-setup.exe** : NSIS installer (recommended)
+          - **lexena-$TAG-portable-mcp.zip** : Portable MCP package; extract both executables and mcp-version.json together
+          - **lexena-$TAG-portable.exe** : Historical standalone portable executable (MCP requires the ZIP above)
+
+          Verify file integrity using the provided SHA256 checksums.
+
+          ## Auto-Update Support
+
+          This release includes signed update artifacts for automatic in-app updates.
+          EOF
+          channel=(--latest)
+          if [[ "$VERSION" == *-beta.* ]]; then
+            channel=(--prerelease --latest=false)
+            printf '\n[PRERELEASE] This is a pre-release version for testing purposes only.\n' >> ../notes.md
+          fi
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release upload "$TAG" ./* --clobber --repo "$GITHUB_REPOSITORY"
+            gh release edit "$TAG" --draft=false "${channel[@]}" --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$TAG" ./* --verify-tag --title "Lexena $TAG" --notes-file ../notes.md "${channel[@]}" --repo "$GITHUB_REPOSITORY"
+          fi
+      - name: Offer the beta to the beta channel
+        if: contains(inputs.version, '-beta.')
+        # The app reads releases/latest/download/latest-beta.json, and GitHub's
+        # "latest" is always the newest stable release.
+        run: |
+          stable="$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" -q .tag_name)"
+          gh release upload "$stable" "$RUNNER_TEMP/assets/latest-beta.json" --clobber
+      - name: Prepare the pull request for main
+        run: |
+          GITHUB_TOKEN="$GH_TOKEN" node .github/scripts/generate-releases-json.js
+          git add docs/releases.json
+          git diff --cached --quiet || git commit -m "chore: update releases.json for $TAG"
+          git push --force origin "HEAD:refs/heads/release/$TAG"
+          {
+            echo "## Lexena $TAG is published"
+            echo
+            echo "- [Release page](https://github.com/$GITHUB_REPOSITORY/releases/tag/$TAG)"
+            echo "- **Last step:** [open the pull request](https://github.com/$GITHUB_REPOSITORY/compare/main...release/$TAG?expand=1) that brings the version number and \`releases.json\` to main, then merge it."
+          } >> "$GITHUB_STEP_SUMMARY"
